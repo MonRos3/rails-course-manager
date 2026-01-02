@@ -1,9 +1,8 @@
-
 # README.md
 
 ## Project Details
 
-Setup Information: this assignment uses podman and React.
+This is a basic course manager that allows you to edit and add teachers, students, and courses. It is built using Ruby on Rails and podman.
 
 ## How to run:
 
