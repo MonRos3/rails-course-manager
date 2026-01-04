@@ -1,10 +1,7 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/G6DNoecE)
 
 # README.md
 
-## Assignment Details
-
-Assignment number: 06: Final Assessment
+## Project Details
 
 Setup Information: this assignment uses podman and React.
 
@@ -13,10 +10,10 @@ Setup Information: this assignment uses podman and React.
 1 - Clone the repository:
 
 ```bash
-git clone https://github.com/msu-denver-cs/cs3710-fall-2025-001-assignment-06-MonRos3.git
+git clone https://github.com/MonRos3/rails-course-manager.git
 ```
 
-2 - cd into `cs3710-fall-2025-001-assignment-06-MonRos3`.
+2 - cd into `rails-course-manager`.
 
 3 - enter `podman machine start` into the terminal.
 
@@ -52,7 +49,3 @@ rails server -b 0.0.0.0
 ```
 
 9 - navigate to [http://localhost:3000](http://localhost:3000) to view the React app.
-
-## Extra Credit Considerations
-
-I used tailwindcss to improve how the app looks, configured routes for a default index page, as well as added a navigation bar enhancing the UI/UX.
