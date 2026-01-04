@@ -1,0 +1,24 @@
+<div id="<%= dom_id section %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">Course:</strong>
+    <%= section.course.prefix.name %> <%= section.course.number %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Name:</strong>
+    <%= section.name %>
+  </div>
+  <div>
+    <p>
+    <strong>Students:</strong>
+      <% if section.students.any? %>
+        <ul>
+          <% section.students.each do |student| %>
+            <li><%= student.name %> (<%= student.student_id %>)</li>
+          <% end %>
+        </ul>
+      <% else %>
+        <em>No students enrolled</em>
+      <% end %>
+    </p>
+  </div>
+</div>

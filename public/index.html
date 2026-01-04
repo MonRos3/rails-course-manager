@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Course Management</title>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function CourseManagementApp() {
+        const [view, setView] = useState("students");
+        const [students, setStudents] = useState([]);
+        const [sections, setSections] = useState([]);
+        const [courses, setCourses] = useState([]);
+        const [prefixes, setPrefixes] = useState([]);
+        const [loading, setLoading] = useState(true);
+        const [error, setError] = useState(null);
+
+        useEffect(() => {
+          fetchAllData();
+        }, []);
+
+        const fetchAllData = async () => {
+          try {
+            setLoading(true);
+            const [studentsRes, sectionsRes, coursesRes, prefixesRes] =
+              await Promise.all([
+                fetch("http://localhost:3000/students.json"),
+                fetch("http://localhost:3000/sections.json"),
+                fetch("http://localhost:3000/courses.json"),
+                fetch("http://localhost:3000/prefixes.json"),
+              ]);
+
+            if (
+              !studentsRes.ok ||
+              !sectionsRes.ok ||
+              !coursesRes.ok ||
+              !prefixesRes.ok
+            ) {
+              throw new Error("Failed to fetch data");
+            }
+
+            const [studentsData, sectionsData, coursesData, prefixesData] =
+              await Promise.all([
+                studentsRes.json(),
+                sectionsRes.json(),
+                coursesRes.json(),
+                prefixesRes.json(),
+              ]);
+
+            setStudents(studentsData);
+            setSections(sectionsData);
+            setCourses(coursesData);
+            setPrefixes(prefixesData);
+            setError(null);
+          } catch (err) {
+            setError(err.message);
+          } finally {
+            setLoading(false);
+          }
+        };
+
+        const deleteStudent = async (id) => {
+          if (!confirm("Delete this student?")) return;
+
+          try {
+            const response = await fetch(
+              `http://localhost:3000/students/${id}.json`,
+              {
+                method: "DELETE",
+              }
+            );
+
+            if (!response.ok) throw new Error("Failed to delete");
+            setStudents(students.filter((student) => student.id !== id));
+          } catch (err) {
+            alert("Error: " + err.message);
+          }
+        };
+
+        const deleteSection = async (id) => {
+          if (!confirm("Delete this section?")) return;
+
+          try {
+            const response = await fetch(
+              `http://localhost:3000/sections/${id}.json`,
+              {
+                method: "DELETE",
+              }
+            );
+
+            if (!response.ok) throw new Error("Failed to delete");
+            setSections(sections.filter((section) => section.id !== id));
+          } catch (err) {
+            alert("Error: " + err.message);
+          }
+        };
+
+        const deleteCourse = async (id) => {
+          if (!confirm("Delete this course?")) return;
+
+          try {
+            const response = await fetch(
+              `http://localhost:3000/courses/${id}.json`,
+              {
+                method: "DELETE",
+              }
+            );
+
+            if (!response.ok) throw new Error("Failed to delete");
+            setCourses(courses.filter((course) => course.id !== id));
+          } catch (err) {
+            alert("Error: " + err.message);
+          }
+        };
+
+        const deletePrefix = async (id) => {
+          if (!confirm("Delete this prefix?")) return;
+
+          try {
+            const response = await fetch(
+              `http://localhost:3000/prefixes/${id}.json`,
+              {
+                method: "DELETE",
+              }
+            );
+
+            if (!response.ok) throw new Error("Failed to delete");
+            setPrefixes(prefixes.filter((prefix) => prefix.id !== id));
+          } catch (err) {
+            alert("Error: " + err.message);
+          }
+        };
+
+        if (loading) {
+          return (
+            <div className="container">
+              <h1>Course Management</h1>
+              <div className="loading">Loading...</div>
+            </div>
+          );
+        }
+
+        if (error) {
+          return (
+            <div className="container">
+              <h1>Course Management</h1>
+              <div className="error">Error: {error}</div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="container">
+            <h1>Course Management System</h1>
+
+            <div className="nav-tabs">
+              <button
+                onClick={() => setView("prefixes")}
+                className={view === "prefixes" ? "active" : ""}
+              >
+                Prefixes ({prefixes.length})
+              </button>
+              <button
+                onClick={() => setView("courses")}
+                className={view === "courses" ? "active" : ""}
+              >
+                Courses ({courses.length})
+              </button>
+              <button
+                onClick={() => setView("sections")}
+                className={view === "sections" ? "active" : ""}
+              >
+                Sections ({sections.length})
+              </button>
+              <button
+                onClick={() => setView("students")}
+                className={view === "students" ? "active" : ""}
+              >
+                Students ({students.length})
+              </button>
+            </div>
+
+            {view === "prefixes" && (
+              <div className="list-view">
+                <div className="action-bar">
+                  <a
+                    href="http://localhost:3000/prefixes/new"
+                    className="create-btn"
+                  >
+                    Create New Prefix
+                  </a>
+                </div>
+                {prefixes.length === 0 ? (
+                  <div className="empty">No prefixes found</div>
+                ) : (
+                  <div className="item-list">
+                    {prefixes.map((prefix) => (
+                      <div key={prefix.id} className="item-card">
+                        <div className="item-content">
+                          <div className="item-title">{prefix.name}</div>
+                        </div>
+                        <div className="button-group">
+                          <a
+                            href={`http://localhost:3000/prefixes/${prefix.id}/edit`}
+                            className="edit-btn"
+                          >
+                            Edit
+                          </a>
+                          <button
+                            className="delete-btn"
+                            onClick={() => deletePrefix(prefix.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === "courses" && (
+              <div className="list-view">
+                <div className="action-bar">
+                  <a
+                    href="http://localhost:3000/courses/new"
+                    className="create-btn"
+                  >
+                    Create New Course
+                  </a>
+                </div>
+                {courses.length === 0 ? (
+                  <div className="empty">No courses found</div>
+                ) : (
+                  <div className="item-list">
+                    {courses.map((course) => (
+                      <div key={course.id} className="item-card">
+                        <div className="item-content">
+                          <div className="item-title">
+                            {course.prefix.name} {course.number}
+                          </div>
+                        </div>
+                        <div className="button-group">
+                          <a
+                            href={`http://localhost:3000/courses/${course.id}/edit`}
+                            className="edit-btn"
+                          >
+                            Edit
+                          </a>
+                          <button
+                            className="delete-btn"
+                            onClick={() => deleteCourse(course.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === "sections" && (
+              <div className="list-view">
+                <div className="action-bar">
+                  <a
+                    href="http://localhost:3000/sections/new"
+                    className="create-btn"
+                  >
+                    Create New Section
+                  </a>
+                </div>
+                {sections.length === 0 ? (
+                  <div className="empty">No sections found</div>
+                ) : (
+                  <div className="item-list">
+                    {sections.map((section) => (
+                      <div key={section.id} className="item-card">
+                        <div className="item-content">
+                          <div className="item-title">
+                            {section.course.prefix.name} {section.course.number}{" "}
+                            - {section.name}
+                          </div>
+                          <div className="item-meta">
+                            <span>
+                              {section.students.length} student
+                              {section.students.length !== 1 ? "s" : ""}
+                            </span>
+                          </div>
+                          {section.students.length > 0 && (
+                            <div className="student-list">
+                              {section.students.map((student) => (
+                                <span
+                                  key={student.id}
+                                  className="student-badge"
+                                >
+                                  {student.name} ({student.student_id})
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="button-group">
+                          <a
+                            href={`http://localhost:3000/sections/${section.id}/edit`}
+                            className="edit-btn"
+                          >
+                            Edit
+                          </a>
+                          <button
+                            className="delete-btn"
+                            onClick={() => deleteSection(section.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {view === "students" && (
+              <div className="list-view">
+                <div className="action-bar">
+                  <a
+                    href="http://localhost:3000/students/new"
+                    className="create-btn"
+                  >
+                    Create New Student
+                  </a>
+                </div>
+                {students.length === 0 ? (
+                  <div className="empty">No students found</div>
+                ) : (
+                  <div className="item-list">
+                    {students.map((student) => (
+                      <div key={student.id} className="item-card">
+                        <div className="item-content">
+                          <div className="item-title">{student.name}</div>
+                          <div className="item-meta">
+                            <span>ID: {student.student_id}</span>
+                            <span>
+                              {student.sections.length} section
+                              {student.sections.length !== 1 ? "s" : ""}
+                            </span>
+                          </div>
+                          {student.sections.length > 0 && (
+                            <div className="section-list">
+                              {student.sections.map((section) => (
+                                <span
+                                  key={section.id}
+                                  className="section-badge"
+                                >
+                                  {section.course.prefix.name}{" "}
+                                  {section.course.number} - {section.name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="button-group">
+                          <a
+                            href={`http://localhost:3000/students/${student.id}/edit`}
+                            className="edit-btn"
+                          >
+                            Edit
+                          </a>
+                          <button
+                            className="delete-btn"
+                            onClick={() => deleteStudent(student.id)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(
+        <CourseManagementApp />
+      );
+    </script>
+  </body>
+</html>

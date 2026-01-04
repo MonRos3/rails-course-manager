@@ -1,0 +1,44 @@
+<%= form_with(model: section, class: "contents") do |form| %>
+  <% if section.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(section.errors.count, "error") %> prohibited this section from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% section.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :course_id, "Course" %>
+    <%= form.collection_select :course_id, 
+        Course.includes(:prefix).all, 
+        :id, 
+        ->(c) { "#{c.prefix.name} #{c.number}" },
+        { prompt: "Select a course" }, 
+        { required: true, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" } %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :name %>
+    <%= form.text_field :name, class: "block shadow-sm rounded-md border border-gray-400 focus:outline-blue-600 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :student_ids, "Students" %>
+    <div class="border rounded p-3 max-h-60 overflow-y-auto mt-2">
+      <%= form.collection_check_boxes :student_ids, Student.all, :id, :name do |b| %>
+        <div class="flex items-center mb-2">
+          <%= b.check_box class: "mr-2" %>
+          <%= b.label { "#{b.text} (#{b.object.student_id})" } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  </div>
+<% end %>

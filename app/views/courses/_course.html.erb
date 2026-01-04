@@ -1,0 +1,16 @@
+<div id="<%= dom_id course %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">Prefix:</strong>
+    <%= course.prefix.name %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Number:</strong>
+    <%= course.number %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Syllabus:</strong>
+    <div class="prose">
+    <%= course.syllabus %>
+    </div>
+  </div>
+</div>

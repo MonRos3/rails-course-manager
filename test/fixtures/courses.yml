@@ -1,0 +1,9 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  prefix: one
+  number: "101"
+
+two:
+  prefix: two
+  number: "201"
