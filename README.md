@@ -2,14 +2,6 @@
 
 # README.md
 
-## Student Information
-
-Your name: Monica Ball
-
-Your student ID: 900759903
-
-Class and section: CS 3701-001
-
 ## Assignment Details
 
 Assignment number: 06: Final Assessment
